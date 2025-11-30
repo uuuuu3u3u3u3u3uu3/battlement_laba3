@@ -1,8 +1,22 @@
 public class Bullet : GameObject
 {
-    public int Speed { get; set; }
+    public int Speed { get; set; } = 5;
     public int Direction { get; set; }
+    public bool IsPlayerBullet { get; set; }
 
-    public override void Update() { }
+    public override void Update()
+    {
+        switch (Direction)
+        {
+            case 0: Y -= Speed; break;
+            case 1: X += Speed; break;
+            case 2: Y += Speed; break;
+            case 3: X -= Speed; break;
+        }
+        
+        if (X < -50 || X > 800 || Y < -50 || Y > 600)
+            IsActive = false;
+    }
+
     public override void Draw() { }
 }
