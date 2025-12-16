@@ -234,7 +234,6 @@ namespace BattleCity
                     return customLevels;
                 }
                 
-                // Показать ВСЕ файлы
                 var allFiles = Directory.GetFiles(LevelsFolder, "*.*");
                 Console.WriteLine($"All files in Levels folder: {allFiles.Length}");
                 foreach (var file in allFiles)
@@ -243,7 +242,6 @@ namespace BattleCity
                     Console.WriteLine($"  File: {fileName}");
                 }
                 
-                // Получить JSON файлы
                 var jsonFiles = Directory.GetFiles(LevelsFolder, "*.json");
                 Console.WriteLine($"JSON files: {jsonFiles.Length}");
                 
@@ -252,7 +250,6 @@ namespace BattleCity
                     var fileName = Path.GetFileName(file);
                     Console.WriteLine($"  JSON: {fileName}");
                     
-                    // Проверяем, является ли файл стандартным уровнем
                     bool isStandardLevel = fileName.StartsWith("level", StringComparison.OrdinalIgnoreCase);
                     
                     if (!isStandardLevel)

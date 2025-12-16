@@ -47,18 +47,17 @@ namespace BattleCity
                 }
             }
 
-            foreach (var bullet in bullets)
-            {
-                foreach (var baseObj in bases)
+                foreach (var bullet in bullets)
                 {
-                    if (CheckCollision(bullet, baseObj) && !baseObj.IsDestroyed)
+                    foreach (var baseObj in bases)
                     {
-                        bullet.IsActive = false;
-                        baseObj.IsDestroyed = true;
-                        baseObj.IsActive = false;
+                        if (CheckCollision(bullet, baseObj) && !baseObj.IsDestroyed)
+                        {
+                            bullet.IsActive = false;
+                            baseObj.TakeDamage(1);
+                        }
                     }
                 }
-            }
 
             for (int i = 0; i < bullets.Count; i++)
             {
