@@ -24,5 +24,8 @@ build_property.EnableCodeStyleSeverity =
 [/Users/ssssss/Documents/proga2/laba3/App.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
+[/Users/ssssss/Documents/proga2/laba3/MainMenu.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
 [/Users/ssssss/Documents/proga2/laba3/MainWindow.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml

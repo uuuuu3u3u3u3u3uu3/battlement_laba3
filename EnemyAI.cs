@@ -1,35 +1,48 @@
 using System;
 
-public class EnemyAI
+namespace BattleCity
 {
-    private Random random = new Random();
-    private int actionTimer = 0;
-    private const int ACTION_INTERVAL = 60;
-
-    public void UpdateAI(Tank enemy, Map map)
+    public class EnemyAI
     {
-        if (enemy.IsDestroyed) return;
+        private Random random = new Random();
+        private int actionTimer = 0;
+        private const int ACTION_INTERVAL = 30;
+        private int currentDirection;
+        private int directionChangeCounter = 0;
+        private const int MAX_DIRECTION_CHANGE = 20;
 
-        actionTimer++;
-        if (actionTimer >= ACTION_INTERVAL)
+        public void UpdateAI(Tank enemy, Map map)
         {
-            actionTimer = 0;
-            
-            if (random.Next(0, 100) < 70)
+            if (enemy.IsDestroyed) return;
+
+            actionTimer++;
+            directionChangeCounter++;
+
+            if (actionTimer >= ACTION_INTERVAL || directionChangeCounter >= MAX_DIRECTION_CHANGE)
             {
-                int newDirection = random.Next(0, 4);
-                enemy.Move(newDirection, map);
+                actionTimer = 0;
+                directionChangeCounter = 0;
+                
+                if (random.Next(0, 100) < 60)
+                {
+                    currentDirection = random.Next(0, 4);
+                    enemy.Move(currentDirection, map);
+                }
+                else
+                {
+                    var bullet = enemy.Shoot();
+                    if (bullet != null)
+                    {
+                        map.Objects.Add(bullet);
+                    }
+                }
             }
             else
             {
-                var bullet = enemy.Shoot();
-                if (bullet != null)
-                {
-                    map.Objects.Add(bullet);
-                }
+                enemy.Move(currentDirection, map);
             }
+            
+            enemy.Update();
         }
-        
-        enemy.Update();
     }
 }

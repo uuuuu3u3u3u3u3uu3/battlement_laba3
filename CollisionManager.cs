@@ -1,72 +1,75 @@
 using System.Collections.Generic;
 using System.Linq;
 
-public class CollisionManager
+namespace BattleCity
 {
-    public bool CheckCollision(GameObject a, GameObject b)
+    public class CollisionManager
     {
-        return a.X < b.X + b.Width &&
-               a.X + a.Width > b.X &&
-               a.Y < b.Y + b.Height &&
-               a.Y + a.Height > b.Y;
-    }
-
-    public void HandleCollisions(List<GameObject> objects)
-    {
-        var bullets = objects.OfType<Bullet>().Where(b => b.IsActive).ToList();
-        var walls = objects.OfType<Wall>().Where(w => w.IsActive).ToList();
-        var tanks = objects.OfType<Tank>().Where(t => t.IsActive && !t.IsDestroyed).ToList();
-        var bases = objects.OfType<Base>().Where(b => b.IsActive).ToList();
-
-        foreach (var bullet in bullets)
+        public bool CheckCollision(GameObject a, GameObject b)
         {
-            foreach (var wall in walls)
+            return a.X < b.X + b.Width &&
+                   a.X + a.Width > b.X &&
+                   a.Y < b.Y + b.Height &&
+                   a.Y + a.Height > b.Y;
+        }
+
+        public void HandleCollisions(List<GameObject> objects)
+        {
+            var bullets = objects.OfType<Bullet>().Where(b => b.IsActive).ToList();
+            var walls = objects.OfType<Wall>().Where(w => w.IsActive).ToList();
+            var tanks = objects.OfType<Tank>().Where(t => t.IsActive && !t.IsDestroyed).ToList();
+            var bases = objects.OfType<Base>().Where(b => b.IsActive).ToList();
+
+            foreach (var bullet in bullets)
             {
-                if (CheckCollision(bullet, wall))
+                foreach (var wall in walls)
                 {
-                    bullet.IsActive = false;
-                    if (wall.IsBreakable)
+                    if (CheckCollision(bullet, wall))
                     {
-                        wall.IsActive = false;
+                        bullet.IsActive = false;
+                        if (wall.IsBreakable)
+                        {
+                            wall.IsActive = false;
+                        }
                     }
                 }
             }
-        }
 
-        foreach (var bullet in bullets)
-        {
-            foreach (var tank in tanks)
+            foreach (var bullet in bullets)
             {
-                if (CheckCollision(bullet, tank) && bullet.IsPlayerBullet != tank.IsPlayer)
+                foreach (var tank in tanks)
                 {
-                    bullet.IsActive = false;
-                    tank.TakeDamage();
+                    if (CheckCollision(bullet, tank) && bullet.IsPlayerBullet != tank.IsPlayer)
+                    {
+                        bullet.IsActive = false;
+                        tank.TakeDamage();
+                    }
                 }
             }
-        }
 
-        foreach (var bullet in bullets)
-        {
-            foreach (var baseObj in bases)
+            foreach (var bullet in bullets)
             {
-                if (CheckCollision(bullet, baseObj) && !baseObj.IsDestroyed)
+                foreach (var baseObj in bases)
                 {
-                    bullet.IsActive = false;
-                    baseObj.IsDestroyed = true;
-                    baseObj.IsActive = false;
+                    if (CheckCollision(bullet, baseObj) && !baseObj.IsDestroyed)
+                    {
+                        bullet.IsActive = false;
+                        baseObj.IsDestroyed = true;
+                        baseObj.IsActive = false;
+                    }
                 }
             }
-        }
 
-        for (int i = 0; i < bullets.Count; i++)
-        {
-            for (int j = i + 1; j < bullets.Count; j++)
+            for (int i = 0; i < bullets.Count; i++)
             {
-                if (CheckCollision(bullets[i], bullets[j]) && 
-                    bullets[i].IsPlayerBullet != bullets[j].IsPlayerBullet)
+                for (int j = i + 1; j < bullets.Count; j++)
                 {
-                    bullets[i].IsActive = false;
-                    bullets[j].IsActive = false;
+                    if (CheckCollision(bullets[i], bullets[j]) && 
+                        bullets[i].IsPlayerBullet != bullets[j].IsPlayerBullet)
+                    {
+                        bullets[i].IsActive = false;
+                        bullets[j].IsActive = false;
+                    }
                 }
             }
         }

@@ -1,92 +1,120 @@
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia.Controls;
 
-public class Game
+namespace BattleCity
 {
-    public Map Map { get; set; }
-    public Tank Player { get; set; }
-    public List<Tank> Enemies { get; set; } = new List<Tank>();
-    public CollisionManager CollisionManager { get; set; } = new CollisionManager();
-    public EnemyAI EnemyAI { get; set; } = new EnemyAI();
-    
-    public bool IsGameOver { get; private set; }
-    public bool IsLevelComplete { get; private set; }
-
-    public void Start()
+    public class Game
     {
-        Map = new Map();
-        Map.LoadLevel(1);
-        FindPlayerAndEnemies();
-        IsGameOver = false;
-        IsLevelComplete = false;
-    }
-
-    public void Update()
-    {
-        if (IsGameOver || IsLevelComplete) return;
-
-        Map.Update();
+        public Map Map { get; set; } = new Map();
+        public Tank Player { get; set; }
+        public List<Tank> Enemies { get; set; } = new List<Tank>();
+        public CollisionManager CollisionManager { get; set; } = new CollisionManager();
+        public EnemyAI EnemyAI { get; set; } = new EnemyAI();
         
-        foreach (var enemy in Enemies)
+        public bool IsGameOver { get; private set; }
+        public bool IsLevelComplete { get; private set; }
+        public string CurrentLevelName { get; private set; }
+
+        public void Update()
         {
-            EnemyAI.UpdateAI(enemy, Map);
-        }
+            if (IsGameOver || IsLevelComplete) return;
 
-        CollisionManager.HandleCollisions(Map.Objects);
-
-        Map.Objects.RemoveAll(obj => !obj.IsActive);
-
-        CheckGameState();
-    }
-
-    public void Draw()
-    {
-        Map.Draw();
-    }
-
-    public void HandlePlayerInput(int direction)
-    {
-        if (Player != null && !Player.IsDestroyed)
-        {
-            Player.Move(direction, Map);
-        }
-    }
-
-    public void HandlePlayerShoot()
-    {
-        if (Player != null && !Player.IsDestroyed)
-        {
-            var bullet = Player.Shoot();
-            if (bullet != null)
+            Map.Update();
+            
+            foreach (var enemy in Enemies)
             {
-                Map.Objects.Add(bullet);
+                if (!enemy.IsDestroyed)
+                {
+                    EnemyAI.UpdateAI(enemy, Map);
+                }
+            }
+
+            CollisionManager.HandleCollisions(Map.Objects);
+
+            Map.Objects.RemoveAll(obj => !obj.IsActive);
+
+            CheckGameState();
+        }
+
+        public void Draw(Canvas canvas)
+        {
+            Map.Draw(canvas);
+        }
+
+        public void HandlePlayerInput(int direction)
+        {
+            if (Player != null && !Player.IsDestroyed)
+            {
+                Player.Move(direction, Map);
             }
         }
-    }
 
-    private void FindPlayerAndEnemies()
-    {
-        Player = Map.Objects.OfType<Tank>().FirstOrDefault(t => t.IsPlayer);
-        Enemies = Map.Objects.OfType<Tank>().Where(t => !t.IsPlayer).ToList();
-    }
-
-    private void CheckGameState()
-    {
-        if (Player == null || Player.IsDestroyed)
+        public void HandlePlayerShoot()
         {
-            IsGameOver = true;
-            return;
+            if (Player != null && !Player.IsDestroyed)
+            {
+                var bullet = Player.Shoot();
+                if (bullet != null)
+                {
+                    Map.Objects.Add(bullet);
+                }
+            }
         }
 
-        if (Map.PlayerBase != null && Map.PlayerBase.IsDestroyed)
+        private void FindPlayerAndEnemies()
         {
-            IsGameOver = true;
-            return;
+            var player = Map.Objects.OfType<Tank>().FirstOrDefault(t => t.IsPlayer);
+            if (player != null)
+            {
+                Player = player;
+            }
+            else
+            {
+                throw new System.InvalidOperationException("Player tank not found in map!");
+            }
+            
+            Enemies = Map.Objects.OfType<Tank>().Where(t => !t.IsPlayer).ToList();
         }
 
-        if (!Enemies.Any(e => !e.IsDestroyed))
+        public void Start(int levelNumber)
         {
-            IsLevelComplete = true;
+            Map = new Map();
+            Map.LoadLevel(levelNumber);
+            CurrentLevelName = Map.CurrentLevelName;
+            FindPlayerAndEnemies();
+            IsGameOver = false;
+            IsLevelComplete = false;
+        }
+
+        public void StartCustomLevel(string fileName)
+        {
+            Map = new Map();
+            Map.LoadCustomLevel(fileName);
+            CurrentLevelName = Map.CurrentLevelName;
+            FindPlayerAndEnemies();
+            IsGameOver = false;
+            IsLevelComplete = false;
+        }
+
+        private void CheckGameState()
+        {
+            if (Player == null || Player.IsDestroyed)
+            {
+                IsGameOver = true;
+                return;
+            }
+
+            if (Map.PlayerBase != null && Map.PlayerBase.IsDestroyed)
+            {
+                IsGameOver = true;
+                return;
+            }
+
+            if (!Enemies.Any(e => !e.IsDestroyed))
+            {
+                IsLevelComplete = true;
+            }
         }
     }
 }

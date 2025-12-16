@@ -1,0 +1,15 @@
+{
+    "name": "Средний уровень",
+    "playerX": 3,
+    "playerY": 11,
+    "baseX": 9,
+    "baseY": 11,
+    "enemies": [
+      {"x": 3, "y": 1},
+      {"x": 9, "y": 1}
+    ],
+    "walls": [
+      {"x": 6, "y": 6, "isBreakable": true}
+    ],
+    "hasWalls": true
+  }
